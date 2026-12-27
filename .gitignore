@@ -1,0 +1,25 @@
+# Android/Gradle
+.gradle/
+**/.gradle/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Web
+node_modules/
+.vercel/
+.DS_Store
+
+# Nested duplicate folder (keep only linked/ tracked)
+/linked-project/

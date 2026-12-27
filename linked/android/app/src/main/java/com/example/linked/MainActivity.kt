@@ -9,12 +9,15 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 
 class MainActivity : ComponentActivity() {
-    private var task: LinkTask = LinkTask.Demo
+    private var task: LinkTask? = LinkTask.Demo
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         task = LinkTask.fromIntent(intent)
+        render()
+    }
 
+    private fun render() {
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 64, 48, 48)
@@ -23,15 +26,21 @@ class MainActivity : ComponentActivity() {
             text = "Linked"
             textSize = 28f
         }
+        val requestedTask = task
         val details = TextView(this).apply {
-            text = "Link requested: ${task.label}\n\nNothing runs automatically. Review the action below and tap Confirm to proceed."
+            text = if (requestedTask == null) {
+                "This link requested an action that Linked does not recognize. For your safety, nothing was run."
+            } else {
+                "Link requested: ${requestedTask.label}\n\n${requestedTask.description}\n\nNothing runs automatically. Review the action below and tap Confirm to proceed."
+            }
             textSize = 18f
             setPadding(0, 24, 0, 24)
         }
         val confirm = Button(this).apply {
             text = "Confirm action"
+            isEnabled = requestedTask != null
             setOnClickListener {
-                val result = SafeActionRunner.run(this@MainActivity, task)
+                val result = SafeActionRunner.run(this@MainActivity, requestedTask ?: return@setOnClickListener)
                 Toast.makeText(this@MainActivity, result, Toast.LENGTH_LONG).show()
             }
         }
@@ -50,5 +59,6 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         task = LinkTask.fromIntent(intent)
+        render()
     }
 }
